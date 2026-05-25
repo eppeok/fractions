@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Fraction Visualiser – KidsFunLearnClub</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%22 height=%2732%22 rx=%277%22 fill=%27%2306090f%27/%3E%3Crect x=%271%22 y=%271%22 width=%2230%22 height=%2230%22 rx=%226%22 fill=%27none%27 stroke=%27%231a2840%27 stroke-width=%271%27/%3E%3Ctext x=%2216%22 y=%2224%22 font-family=%27system-ui%27 font-size=%2721%22 font-weight=%27900%27 text-anchor='middle' fill=%27%233b82f6%27%3EE%3C/text%3E%3C/svg%3E"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#06090f;color:#e2e8f0;font-family:system-ui,sans-serif;min-height:100vh}
+header{background:#0d1117;border-bottom:1px solid #1a2840;padding:14px 20px;display:flex;align-items:center;gap:12px}
+header h1{font-size:1.2rem;font-weight:800;background:linear-gradient(135deg,#f97316,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.back{color:#64748b;text-decoration:none;font-size:.85rem}.back:hover{color:#94a3b8}
+main{max-width:760px;margin:0 auto;padding:24px 16px}
+
+.tabs{display:flex;gap:6px;margin-bottom:24px;flex-wrap:wrap}
+.tab{background:#0d1117;border:1px solid #1a2840;border-radius:10px;color:#64748b;cursor:pointer;font-size:.85rem;font-weight:700;padding:8px 18px;transition:all .2s}
+.tab.active{background:#431407;border-color:#f97316;color:#fb923c}
+
+.card{background:#0d1117;border:1px solid #1a2840;border-radius:16px;padding:20px;margin-bottom:20px}
+
+/* fraction input */
+.frac-input{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.frac-box{text-align:center}
+.frac-box label{display:block;font-size:.7rem;color:#94a3b8;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px}
+.frac-box input{background:#111827;border:1px solid #1a2840;border-radius:8px;color:#f1f5f9;font-size:1.4rem;font-weight:700;padding:6px;text-align:center;width:70px;outline:none}
+.frac-box input:focus{border-color:#f97316}
+.frac-line{font-size:2rem;color:#475569;margin-top:16px}
+.frac-display{display:inline-flex;flex-direction:column;align-items:center;gap:0}
+.frac-num{font-size:1.6rem;font-weight:900;color:#fb923c;line-height:1}
+.frac-bar{width:100%;height:2px;background:#fb923c;margin:4px 0}
+.frac-den{font-size:1.6rem;font-weight:900;color:#fb923c;line-height:1}
+.op-btn{background:#111827;border:1px solid #1a2840;border-radius:8px;color:#64748b;cursor:pointer;font-size:1.3rem;font-weight:700;padding:6px 14px;transition:all .2s}
+.op-btn.active{background:#431407;border-color:#f97316;color:#fb923c}
+
+/* pizza */
+.viz-area{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;margin:16px 0}
+.pizza-wrap{text-align:center}
+.pizza-label{font-size:.8rem;color:#94a3b8;margin-bottom:8px}
+svg.pizza{display:block;margin:0 auto}
+
+/* bar */
+.bar-wrap{width:100%;background:#111827;border:1px solid #1a2840;border-radius:8px;height:44px;position:relative;overflow:hidden;margin:8px 0}
+.bar-fill{height:100%;border-radius:6px;transition:width .3s;position:absolute;left:0;top:0}
+.bar-label{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:.8rem;font-weight:700;color:#f1f5f9}
+
+/* result */
+.result-card{background:#111827;border:1px solid #1e3a5f;border-radius:12px;padding:16px;margin-top:16px}
+.result-title{font-size:.75rem;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+.result-step{color:#94a3b8;font-size:.9rem;line-height:1.7;margin-bottom:4px}
+.result-step strong{color:#fb923c}
+.result-answer{font-size:1.3rem;font-weight:800;color:#34d399;margin-top:8px}
+
+.btn{background:linear-gradient(135deg,#f97316,#ea580c);border:none;border-radius:8px;color:#fff;cursor:pointer;font-size:.9rem;font-weight:700;padding:9px 22px}
+.btn:hover{opacity:.9}
+
+.screen{display:none}.screen.active{display:block}
+
+/* compare */
+.compare-result{font-size:1.4rem;font-weight:800;text-align:center;padding:16px;color:#f1f5f9}
+.cmp-symbol{font-size:2.5rem;color:#f97316;margin:0 8px}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="https://eppeok.github.io">← Hub</a>
+  <h1>🍕 Fraction Visualiser</h1>
+</header>
+<main>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('visualise')">🍕 Visualise</div>
+    <div class="tab" onclick="switchTab('calculate')">➕ Calculate</div>
+    <div class="tab" onclick="switchTab('compare')">⚖️ Compare</div>
+  </div>
+
+  <!-- VISUALISE -->
+  <div class="screen active" id="tab-visualise">
+    <div class="card">
+      <div style="font-size:.8rem;color:#64748b;margin-bottom:16px">Enter a fraction to see it as a pizza slice and a bar!</div>
+      <div class="frac-input">
+        <div class="frac-box">
+          <label>Numerator (top)</label>
+          <input type="number" id="v-num" value="3" min="0" max="99" oninput="updateVis()"/>
+        </div>
+        <div>
+          <div style="font-size:1.5rem;color:#475569;margin-top:18px">/</div>
+        </div>
+        <div class="frac-box">
+          <label>Denominator (bottom)</label>
+          <input type="number" id="v-den" value="4" min="1" max="99" oninput="updateVis()"/>
+        </div>
+      </div>
+      <div class="viz-area">
+        <div class="pizza-wrap">
+          <div class="pizza-label">🍕 Pizza slice</div>
+          <svg class="pizza" width="180" height="180" viewBox="0 0 180 180" id="pizza-svg"></svg>
+        </div>
+      </div>
+      <div class="pizza-label" style="text-align:center;margin-top:4px">Bar chart</div>
+      <div class="bar-wrap"><div class="bar-fill" id="bar-fill" style="background:linear-gradient(90deg,#f97316,#f59e0b)"></div><div class="bar-label" id="bar-label"></div></div>
+      <div id="vis-info" style="text-align:center;font-size:.85rem;color:#94a3b8;margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- CALCULATE -->
+  <div class="screen" id="tab-calculate">
+    <div class="card">
+      <div style="font-size:.8rem;color:#64748b;margin-bottom:16px">Add or subtract two fractions — see the steps!</div>
+      <div class="frac-input" style="align-items:flex-end">
+        <div>
+          <div class="frac-display">
+            <div class="frac-box"><label>Num</label><input type="number" id="ca-n1" value="1" min="0" max="99" oninput="calcOp()"/></div>
+            <div style="height:2px;background:#f97316;margin:4px 0;width:70px"></div>
+            <div class="frac-box"><label>Den</label><input type="number" id="ca-d1" value="2" min="1" max="99" oninput="calcOp()"/></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:6px">
+          <button class="op-btn active" id="op-add" onclick="setOp('add')">+</button>
+          <button class="op-btn" id="op-sub" onclick="setOp('sub')">−</button>
+          <button class="op-btn" id="op-mul" onclick="setOp('mul')">×</button>
+          <button class="op-btn" id="op-div" onclick="setOp('div')">÷</button>
+        </div>
+        <div>
+          <div class="frac-display">
+            <div class="frac-box"><label>Num</label><input type="number" id="ca-n2" value="1" min="0" max="99" oninput="calcOp()"/></div>
+            <div style="height:2px;background:#f97316;margin:4px 0;width:70px"></div>
+            <div class="frac-box"><label>Den</label><input type="number" id="ca-d2" value="3" min="1" max="99" oninput="calcOp()"/></div>
+          </div>
+        </div>
+      </div>
+      <div class="result-card" id="calc-result"></div>
+    </div>
+  </div>
+
+  <!-- COMPARE -->
+  <div class="screen" id="tab-compare">
+    <div class="card">
+      <div style="font-size:.8rem;color:#64748b;margin-bottom:16px">Which fraction is bigger?</div>
+      <div class="frac-input" style="align-items:flex-end;justify-content:center">
+        <div>
+          <div class="frac-display">
+            <div class="frac-box"><label>Num</label><input type="number" id="cm-n1" value="2" min="0" max="99" oninput="compareOp()"/></div>
+            <div style="height:2px;background:#f97316;margin:4px 0;width:70px"></div>
+            <div class="frac-box"><label>Den</label><input type="number" id="cm-d1" value="3" min="1" max="99" oninput="compareOp()"/></div>
+          </div>
+        </div>
+        <div style="font-size:2rem;color:#64748b;margin-bottom:8px;margin-left:8px;margin-right:8px">vs</div>
+        <div>
+          <div class="frac-display">
+            <div class="frac-box"><label>Num</label><input type="number" id="cm-n2" value="3" min="0" max="99" oninput="compareOp()"/></div>
+            <div style="height:2px;background:#3b82f6;margin:4px 0;width:70px"></div>
+            <div class="frac-box"><label>Den</label><input type="number" id="cm-d2" value="5" min="1" max="99" oninput="compareOp()"/></div>
+          </div>
+        </div>
+      </div>
+      <div id="compare-result"></div>
+      <div class="viz-area" id="compare-bars"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;}
+function lcm(a,b){return Math.abs(a*b)/gcd(a,b);}
+function simplify(n,d){const g=gcd(Math.abs(n),Math.abs(d));return[n/g,d/g];}
+
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    t.classList.toggle('active',['visualise','calculate','compare'][i]===name);
+  });
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+// ── VISUALISE ────────────────────────────────────────────────────────
+function drawPizza(svgId,num,den,color='#f97316'){
+  const svg=document.getElementById(svgId);
+  svg.innerHTML='';
+  const cx=90,cy=90,r=82;
+  // background circle
+  const bg=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  bg.setAttribute('cx',cx);bg.setAttribute('cy',cy);bg.setAttribute('r',r);
+  bg.setAttribute('fill','#1a2840');svg.appendChild(bg);
+
+  const count=Math.min(Math.abs(num),Math.abs(den));
+  const total=Math.abs(den)||1;
+  for(let i=0;i<total;i++){
+    const startAngle=-Math.PI/2+i*(2*Math.PI/total);
+    const endAngle=startAngle+(2*Math.PI/total);
+    const x1=cx+r*Math.cos(startAngle),y1=cy+r*Math.sin(startAngle);
+    const x2=cx+r*Math.cos(endAngle),y2=cy+r*Math.sin(endAngle);
+    const largeArc=total===1?1:0;
+    if(i<count){
+      const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('d',`M${cx},${cy} L${x1},${y1} A${r},${r} 0 ${largeArc},1 ${x2},${y2} Z`);
+      path.setAttribute('fill',color);path.setAttribute('opacity','0.85');
+      svg.appendChild(path);
+    }
+    // slice line
+    if(total>1){
+      const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1',cx);line.setAttribute('y1',cy);
+      line.setAttribute('x2',cx+r*Math.cos(startAngle));line.setAttribute('y2',cy+r*Math.sin(startAngle));
+      line.setAttribute('stroke','#06090f');line.setAttribute('stroke-width','2');
+      svg.appendChild(line);
+    }
+  }
+  // border
+  const border=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  border.setAttribute('cx',cx);border.setAttribute('cy',cy);border.setAttribute('r',r);
+  border.setAttribute('fill','none');border.setAttribute('stroke','#334155');border.setAttribute('stroke-width','2');
+  svg.appendChild(border);
+}
+
+function updateVis(){
+  const num=parseInt(document.getElementById('v-num').value)||0;
+  const den=parseInt(document.getElementById('v-den').value)||1;
+  const safeNum=Math.max(0,Math.min(num,den));
+  drawPizza('pizza-svg',safeNum,den);
+  const pct=den>0?Math.round(safeNum/den*100):0;
+  document.getElementById('bar-fill').style.width=pct+'%';
+  document.getElementById('bar-label').textContent=pct+'%';
+  const [sn,sd]=simplify(safeNum,den);
+  const simplified=sn===safeNum&&sd===den?'':`= ${sn}/${sd} simplified`;
+  document.getElementById('vis-info').textContent=`${safeNum}/${den} = ${pct}% ${simplified}`;
+}
+
+// ── CALCULATE ────────────────────────────────────────────────────────
+let currentOp='add';
+function setOp(op){
+  currentOp=op;
+  ['add','sub','mul','div'].forEach(o=>document.getElementById('op-'+o).classList.toggle('active',o===op));
+  calcOp();
+}
+function calcOp(){
+  const n1=parseInt(document.getElementById('ca-n1').value)||0;
+  const d1=parseInt(document.getElementById('ca-d1').value)||1;
+  const n2=parseInt(document.getElementById('ca-n2').value)||0;
+  const d2=parseInt(document.getElementById('ca-d2').value)||1;
+  const opNames={add:'Adding',sub:'Subtracting',mul:'Multiplying',div:'Dividing'};
+  let steps=[], rn, rd;
+
+  if(currentOp==='add'||currentOp==='sub'){
+    const l=lcm(d1,d2);
+    const m1=l/d1, m2=l/d2;
+    const en1=n1*m1, en2=n2*m2;
+    rn=currentOp==='add'?en1+en2:en1-en2; rd=l;
+    steps=[
+      `Find common denominator: LCM(${d1}, ${d2}) = <strong>${l}</strong>`,
+      `Convert: ${n1}/${d1} → <strong>${en1}/${l}</strong>`,
+      `Convert: ${n2}/${d2} → <strong>${en2}/${l}</strong>`,
+      currentOp==='add'?`Add numerators: ${en1} + ${en2} = <strong>${rn}/${rd}</strong>`:`Subtract: ${en1} − ${en2} = <strong>${rn}/${rd}</strong>`,
+    ];
+  } else if(currentOp==='mul'){
+    rn=n1*n2; rd=d1*d2;
+    steps=[`Multiply tops: ${n1} × ${n2} = <strong>${rn}</strong>`,`Multiply bottoms: ${d1} × ${d2} = <strong>${rd}</strong>`];
+  } else {
+    // div: multiply by reciprocal
+    rn=n1*d2; rd=d1*n2||1;
+    steps=[`Flip the second fraction: ${n2}/${d2} → <strong>${d2}/${n2||1}</strong>`,`Multiply: ${n1}/${d1} × ${d2}/${n2||1} = <strong>${rn}/${rd}</strong>`];
+  }
+  const [sn,sd]=simplify(rn,rd);
+  const simplified=sn===rn&&sd===rd?'':`= <strong style="color:#34d399">${sn}/${sd}</strong> (simplified)`;
+  const box=document.getElementById('calc-result');
+  box.innerHTML=`<div class="result-title">${opNames[currentOp]} step by step</div>`+
+    steps.map(s=>`<div class="result-step">→ ${s}</div>`).join('')+
+    `<div class="result-answer">${rn}/${rd} ${simplified}</div>`;
+}
+
+// ── COMPARE ──────────────────────────────────────────────────────────
+function compareOp(){
+  const n1=parseInt(document.getElementById('cm-n1').value)||0;
+  const d1=parseInt(document.getElementById('cm-d1').value)||1;
+  const n2=parseInt(document.getElementById('cm-n2').value)||0;
+  const d2=parseInt(document.getElementById('cm-d2').value)||1;
+  const v1=n1/d1, v2=n2/d2;
+  const sym=v1>v2?'>':v1<v2?'<':'=';
+  const msg=v1>v2?`${n1}/${d1} is bigger!`:v1<v2?`${n2}/${d2} is bigger!`:'They are equal!';
+  const p1=Math.round(v1*100), p2=Math.round(v2*100);
+  document.getElementById('compare-result').innerHTML=`
+    <div class="compare-result">
+      <span style="color:#f97316">${n1}/${d1}</span>
+      <span class="cmp-symbol">${sym}</span>
+      <span style="color:#3b82f6">${n2}/${d2}</span>
+    </div>
+    <div style="text-align:center;color:#34d399;font-weight:700;margin-bottom:12px">${msg}</div>`;
+  document.getElementById('compare-bars').innerHTML=`
+    <div style="width:100%">
+      <div style="font-size:.75rem;color:#f97316;margin-bottom:4px">${n1}/${d1} = ${p1}%</div>
+      <div class="bar-wrap"><div class="bar-fill" style="background:#f97316;width:${p1}%"></div><div class="bar-label">${p1}%</div></div>
+      <div style="font-size:.75rem;color:#3b82f6;margin:8px 0 4px">${n2}/${d2} = ${p2}%</div>
+      <div class="bar-wrap"><div class="bar-fill" style="background:#3b82f6;width:${p2}%"></div><div class="bar-label">${p2}%</div></div>
+    </div>`;
+}
+
+// init
+updateVis();calcOp();compareOp();
+</script>
+</body>
+</html>
